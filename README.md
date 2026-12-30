@@ -1,2 +1,2 @@
-# otawa.gitub.io
+# otawa.github.io
 app HACCP gratuite
