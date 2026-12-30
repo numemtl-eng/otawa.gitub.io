@@ -1,0 +1,14 @@
+﻿<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'>
+  <defs>
+    <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#1a9a6c'/>
+      <stop offset='100%' stop-color='#0f6b4a'/>
+    </linearGradient>
+  </defs>
+  <rect width='192' height='192' rx='42' fill='url(#g)'/>
+  <g fill='none' stroke='#fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'>
+    <path d='M96 38 L136 54 L136 96 C136 126 118 146 96 154 C74 146 56 126 56 96 L56 54 Z' fill='rgba(255,255,255,0.15)'/>
+    <path d='M78 96 L92 110 L118 78'/>
+  </g>
+  <text x='96' y='172' font-family='Arial,Helvetica,sans-serif' font-size='18' font-weight='700' fill='rgba(255,255,255,0.9)' text-anchor='middle'>HACCP</text>
+</svg>

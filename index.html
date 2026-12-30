@@ -1,0 +1,1736 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a9a6c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="HACCP Facile">
+  <meta name="description" content="Application HACCP gratuite pour restaurant : températures, nettoyage, réception, traçabilité.">
+  <title>HACCP Facile - Restaurant</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --green: #1a9a6c;
+      --green-dark: #137a55;
+      --green-pale: #e8f6f1;
+      --bg: #f4f8f6;
+      --surface: #ffffff;
+      --text: #1f2d2a;
+      --muted: #6b7f7a;
+      --line: #dbe7e2;
+      --danger: #d9534f;
+      --danger-pale: #fdeaea;
+      --warn: #e6a23c;
+      --warn-pale: #fff6e5;
+      --ok: #1a9a6c;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(31,45,42,0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header {
+      background: linear-gradient(135deg, #1a9a6c 0%, #117a54 100%);
+      color: #fff;
+      padding: 18px 18px 16px;
+      padding-top: calc(18px + env(safe-area-inset-top));
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon svg { width: 28px; height: 28px; }
+    .brand h1 {
+      font-size: 20px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand .sub {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .header-date {
+      font-size: 12px;
+      opacity: 0.95;
+      text-align: right;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Cards & layout */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #edf2f0;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 14px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .header-date { display: none; }
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 700px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid #edf2f0;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .stat:active { transform: scale(0.98); }
+    .stat .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat .value { font-size: 26px; font-weight: 700; color: var(--green); line-height: 1; }
+    .stat .value.warn { color: var(--warn); }
+    .stat .value.danger { color: var(--danger); }
+    .stat .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary { background: #eef4f2; color: var(--text); }
+    .btn-danger { background: #fdeaea; color: #c0392b; }
+    .btn-small { padding: 8px 12px; font-size: 13px; }
+    .btn-block { width: 100%; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 13px;
+      color: #445552;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], select, textarea {
+      width: 100%;
+      padding: 12px 12px;
+      border: 1px solid #d5e3de;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fbfefd;
+      color: var(--text);
+      min-height: 46px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #7fcfb0;
+      box-shadow: 0 0 0 3px rgba(26,154,108,0.1);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .form-group { margin-bottom: 12px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+    .form-inline {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .form-inline .form-group { margin-bottom: 0; flex: 1; min-width: 120px; }
+
+    /* Lists */
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #edf2f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-item:first-of-type { padding-top: 4px; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+    .item-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #e6f6f0; color: #157a56; }
+    .badge-bad { background: #fdeaea; color: #c0392b; }
+    .badge-warn { background: #fff6e5; color: #b07a1a; }
+    .badge-neutral { background: #f0f4f3; color: #5f726d; }
+
+    /* Checklist */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #edf2f0;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item label {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 400;
+      cursor: pointer;
+      flex: 1;
+    }
+    .check-item.done label { color: #7a8c87; text-decoration: line-through; }
+    .check-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Bottom nav */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #dfeae6;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #7a8c87;
+      font-size: 10px;
+      padding: 6px 4px;
+      min-width: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      border-radius: 10px;
+    }
+    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn.active { color: var(--green); font-weight: 700; background: #f0faf6; }
+    .nav-btn span { line-height: 1.2; }
+
+    /* Empty state */
+    .empty {
+      padding: 24px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .empty .empty-icon { font-size: 28px; margin-bottom: 8px; opacity: 0.6; }
+
+    /* Notice */
+    .notice {
+      background: #f6fbf9;
+      border: 1px solid #d7ebe3;
+      color: #3f5f57;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .notice strong { color: #1f5f4a; }
+
+    /* Section header */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { margin: 0; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      background: var(--green-pale);
+      color: var(--green-dark);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Table-like summary */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e6eeeb;
+      font-size: 14px;
+      gap: 10px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .k { color: var(--muted); }
+    .summary-row .v { font-weight: 600; text-align: right; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 90px;
+      transform: translateX(-50%) translateY(16px);
+      background: #243331;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* FAB-like add */
+    .page-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0 14px;
+    }
+    .page-title h2 { margin: 0; font-size: 22px; color: #183a31; }
+    .page-title p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .danger-zone { border-color: #f2dada; }
+    .danger-zone h2 { color: #b44a46; }
+
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .filter-bar select, .filter-bar input { flex: 1; min-width: 140px; }
+
+    @media print {
+      nav, .no-print, #toast, .btn-row, .header-date { display: none !important; }
+      body { padding-bottom: 0; background: #fff; }
+      header { position: static; box-shadow: none; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      .page { display: block !important; }
+      .page.print-hide { display: none !important; }
+    }
+
+    .install-banner {
+      display: none;
+      margin-bottom: 14px;
+      background: #f0faf6;
+      border: 1px solid #cfe8dc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .install-banner.show { display: flex; }
+    .install-banner .txt { font-size: 13px; color: #2f5f52; }
+    .install-banner .txt strong { display: block; margin-bottom: 2px; color: #1a5a45; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l7 3v5c0 5-3.5 7.5-7 9-3.5-1.5-7-4-7-9V5l7-3z" fill="rgba(255,255,255,0.18)"/>
+            <path d="M9 12l2 2 4-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>HACCP Facile</h1>
+          <div class="sub" id="headerEstablishment">Mon restaurant</div>
+        </div>
+      </div>
+      <div class="header-date">
+        <div id="headerDate"></div>
+        <div id="headerTime" style="opacity:0.85"></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="install-banner" id="installBanner">
+        <div class="txt">
+          <strong>Installer l'application</strong>
+          Ajoutez HACCP Facile sur votre écran d'accueil pour y accéder hors ligne.
+        </div>
+        <div class="btn-row" style="margin:0; flex-shrink:0;">
+          <button class="btn btn-primary btn-small" id="btnInstall">Installer</button>
+          <button class="btn btn-secondary btn-small" id="btnInstallDismiss">Plus tard</button>
+        </div>
+      </div>
+
+      <div class="page-title">
+        <div>
+          <h2>Tableau de bord</h2>
+          <p>Vue d'ensemble de vos relevés HACCP du jour.</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" onclick="showPage('temperatures')">
+          <div class="label">Températures aujourd'hui</div>
+          <div class="value" id="statTemp">0</div>
+          <div class="hint">relevés enregistrés</div>
+        </div>
+        <div class="stat" onclick="showPage('temperatures')">
+          <div class="label">Conformité</div>
+          <div class="value" id="statConform">-</div>
+          <div class="hint">sur les relevés du jour</div>
+        </div>
+        <div class="stat" onclick="showPage('nettoyage')">
+          <div class="label">Nettoyage du jour</div>
+          <div class="value" id="statClean">0%</div>
+          <div class="hint">tâches effectuées</div>
+        </div>
+        <div class="stat" onclick="showPage('reception')">
+          <div class="label">Réceptions ce mois</div>
+          <div class="value" id="statReception">0</div>
+          <div class="hint">livraisons contrôlées</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <h2>Derniers relevés de température</h2>
+            <button class="btn btn-secondary btn-small no-print" onclick="showPage('temperatures')">Voir tout</button>
+          </div>
+          <ul class="list" id="dashRecentTemps"></ul>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <h2>À faire aujourd'hui</h2>
+            <span class="pill" id="dashCleanPill">0/0</span>
+          </div>
+          <div id="dashCleanList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rappel des bonnes pratiques</h2>
+        <div class="notice">
+          <strong>Points clés HACCP en restauration :</strong><br>
+          • <b>Froid positif</b> : 0°C à 4°C (produits frais).<br>
+          • <b>Froid négatif</b> : -18°C ou moins (surgelés).<br>
+          • <b>Chaud</b> : maintien à +63°C minimum.<br>
+          • <b>Refroidissement</b> : de +63°C à +10°C en moins de 2h.<br>
+          • Enregistrez les températures au moins 2 fois par jour et à chaque réception.
+          <div style="margin-top:8px; color:#6b7f7a;">Cet outil aide à la tenue des registres. Il ne remplace pas un plan HACCP validé ni les conseils d'un professionnel.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPERATURES -->
+    <section class="page" id="page-temperatures">
+      <div class="page-title">
+        <div>
+          <h2>Relevés de températures</h2>
+          <p>Enregistrez les températures de vos équipements et préparations.</p>
+        </div>
+        <button class="btn btn-secondary btn-small no-print" onclick="printSection('temperatures')">Exporter / Imprimer</button>
+      </div>
+
+      <div class="card">
+        <h2>Nouveau relevé</h2>
+        <form id="formTemp" onsubmit="addTemperature(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tempDate">Date et heure</label>
+              <input type="datetime-local" id="tempDate" required>
+            </div>
+            <div class="form-group">
+              <label for="tempEquip">Équipement / produit</label>
+              <input type="text" id="tempEquip" list="equipList" placeholder="Ex : Frigo positif 1" required>
+              <datalist id="equipList">
+                <option value="Frigo positif 1">
+                <option value="Frigo positif 2">
+                <option value="Chambre froide">
+                <option value="Congélateur">
+                <option value="Vitrine froide">
+                <option value="Bain-marie">
+                <option value="Refroidissement">
+                <option value="Livraison (produit frais)">
+                <option value="Livraison (produit surgelé)">
+              </datalist>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tempType">Type de contrôle</label>
+              <select id="tempType">
+                <option value="froid_positif">Froid positif (0°C à 4°C)</option>
+                <option value="froid_negatif">Froid négatif (≤ -18°C)</option>
+                <option value="chaud">Maintien au chaud (≥ 63°C)</option>
+                <option value="refroidissement">Refroidissement</option>
+                <option value="autre">Autre (seuil personnalisé)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tempValue">Température (°C)</label>
+              <input type="number" id="tempValue" step="0.1" placeholder="Ex : 3.2" required>
+            </div>
+          </div>
+          <div class="form-row" id="customLimitsRow" style="display:none;">
+            <div class="form-group">
+              <label for="tempMin">Seuil min (°C) (optionnel)</label>
+              <input type="number" id="tempMin" step="0.1" placeholder="Ex : 0">
+            </div>
+            <div class="form-group">
+              <label for="tempMax">Seuil max (°C) (optionnel)</label>
+              <input type="number" id="tempMax" step="0.1" placeholder="Ex : 4">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tempNote">Observation / action corrective (optionnel)</label>
+            <input type="text" id="tempNote" placeholder="Ex : porte mal fermée, produit écarté...">
+          </div>
+          <button type="submit" class="btn btn-primary">Enregistrer le relevé</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Historique des relevés</h2>
+          <span class="pill" id="tempCount">0 relevé</span>
+        </div>
+        <div class="filter-bar no-print">
+          <input type="date" id="tempFilterDate" onchange="renderTemperatures()">
+          <select id="tempFilterEquip" onchange="renderTemperatures()">
+            <option value="">Tous les équipements</option>
+          </select>
+          <button class="btn btn-secondary btn-small" onclick="clearTempFilter()">Effacer filtre</button>
+        </div>
+        <ul class="list" id="tempList"></ul>
+      </div>
+    </section>
+    <!-- NETTOYAGE -->
+    <section class="page" id="page-nettoyage">
+      <div class="page-title">
+        <div>
+          <h2>Plan de nettoyage</h2>
+          <p>Suivez les tâches quotidiennes et hebdomadaires de votre cuisine.</p>
+        </div>
+        <button class="btn btn-secondary btn-small no-print" onclick="resetTodayChecks()">Réinitialiser aujourd'hui</button>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Tâches du jour</h2>
+          <span class="pill" id="cleanProgress">0/0</span>
+        </div>
+        <div class="muted" id="cleanDateLabel" style="margin-bottom:8px;"></div>
+        <div id="cleanChecklist"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ajouter une tâche</h2>
+        <form id="formTask" onsubmit="addTask(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="taskName">Nom de la tâche</label>
+              <input type="text" id="taskName" placeholder="Ex : Nettoyer la hotte" required>
+            </div>
+            <div class="form-group">
+              <label for="taskFreq">Fréquence</label>
+              <select id="taskFreq">
+                <option value="daily">Quotidienne</option>
+                <option value="weekly">Hebdomadaire</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Ajouter la tâche</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Toutes les tâches</h2>
+          <span class="muted">Cochez pour activer / décochez pour masquer</span>
+        </div>
+        <div id="allTasksList"></div>
+      </div>
+    </section>
+
+    <!-- RECEPTION -->
+    <section class="page" id="page-reception">
+      <div class="page-title">
+        <div>
+          <h2>Réception des marchandises</h2>
+          <p>Contrôlez et enregistrez chaque livraison.</p>
+        </div>
+        <button class="btn btn-secondary btn-small no-print" onclick="printSection('reception')">Exporter / Imprimer</button>
+      </div>
+
+      <div class="card">
+        <h2>Nouvelle réception</h2>
+        <form id="formReception" onsubmit="addReception(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="recDate">Date et heure</label>
+              <input type="datetime-local" id="recDate" required>
+            </div>
+            <div class="form-group">
+              <label for="recSupplier">Fournisseur</label>
+              <input type="text" id="recSupplier" placeholder="Ex : Metro, primeur local..." required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="recProduct">Produits</label>
+              <input type="text" id="recProduct" placeholder="Ex : Viande hachée, salade..." required>
+            </div>
+            <div class="form-group">
+              <label for="recTemp">Température à réception (°C)</label>
+              <input type="number" id="recTemp" step="0.1" placeholder="Ex : 3.5">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="recLot">N° lot / DLC (optionnel)</label>
+              <input type="text" id="recLot" placeholder="Ex : L12345 / DLC 12/05">
+            </div>
+            <div class="form-group">
+              <label for="recConform">Conformité</label>
+              <select id="recConform">
+                <option value="conforme">Conforme</option>
+                <option value="non_conforme">Non conforme (refusé / réserve)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="recNote">Observations / action (optionnel)</label>
+            <input type="text" id="recNote" placeholder="Ex : emballage abîmé, refus partiel...">
+          </div>
+          <button type="submit" class="btn btn-primary">Enregistrer la réception</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Historique des réceptions</h2>
+          <span class="pill" id="recCount">0 réception</span>
+        </div>
+        <ul class="list" id="recList"></ul>
+      </div>
+    </section>
+
+    <!-- TRACABILITE / RAPPELS -->
+    <section class="page" id="page-trace">
+      <div class="page-title">
+        <div>
+          <h2>Traçabilité & rappels</h2>
+          <p>Notez les lots, DLC secondaires et les actions correctives.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ajouter une note de traçabilité</h2>
+        <form id="formTrace" onsubmit="addTrace(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="traceDate">Date</label>
+              <input type="date" id="traceDate" required>
+            </div>
+            <div class="form-group">
+              <label for="traceProduct">Produit / préparation</label>
+              <input type="text" id="traceProduct" placeholder="Ex : Sauce tomate maison" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="traceLot">Lot / Origine / DLC</label>
+              <input type="text" id="traceLot" placeholder="Ex : Lot fournisseur X, DLC J+3">
+            </div>
+            <div class="form-group">
+              <label for="traceType">Type</label>
+              <select id="traceType">
+                <option value="production">Production / préparation</option>
+                <option value="etiquetage">Étiquetage secondaire</option>
+                <option value="rappel">Note / rappel</option>
+                <option value="correctif">Action corrective</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="traceNote">Détail (optionnel)</label>
+            <textarea id="traceNote" placeholder="Ex : refroidissement rapide, mise en sachet, etc."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Journal de traçabilité</h2>
+          <span class="pill" id="traceCount">0 entrée</span>
+        </div>
+        <ul class="list" id="traceList"></ul>
+      </div>
+    </section>
+
+    <!-- PARAMETRES -->
+    <section class="page" id="page-parametres">
+      <div class="page-title">
+        <div>
+          <h2>Paramètres</h2>
+          <p>Configurez votre établissement et gérez vos données.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Établissement</h2>
+        <form id="formSettings" onsubmit="saveSettings(event)">
+          <div class="form-group">
+            <label for="setName">Nom de l'établissement</label>
+            <input type="text" id="setName" placeholder="Ex : Le Petit Bistrot">
+          </div>
+          <div class="form-group">
+            <label for="setResponsible">Responsable (optionnel)</label>
+            <input type="text" id="setResponsible" placeholder="Nom du responsable">
+          </div>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Sauvegarde des données</h2>
+        <p class="muted" style="margin-top:0;">Vos données sont stockées localement sur cet appareil (aucun compte, aucun serveur). Pensez à exporter régulièrement une sauvegarde.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="exportData()">Exporter la sauvegarde (JSON)</button>
+          <label class="btn btn-secondary" style="margin:0; cursor:pointer;">
+            Importer une sauvegarde
+            <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(event)">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="exportCSV()">Exporter les températures (CSV)</button>
+        </div>
+        <p class="muted" id="backupInfo" style="margin-bottom:0;"></p>
+      </div>
+
+      <div class="card">
+        <h2>Installation sur smartphone</h2>
+        <div class="notice">
+          <strong>Android (Chrome) :</strong> ouvrez ce fichier dans Chrome, puis menu ⋮ → « Ajouter à l'écran d'accueil » ou « Installer l'application ».<br><br>
+          <strong>iPhone (Safari) :</strong> ouvrez ce fichier dans Safari, bouton Partager → « Sur l'écran d'accueil ».<br><br>
+          <strong>Conseil :</strong> pour un fonctionnement hors ligne fiable, hébergez le dossier sur un petit serveur local ou un hébergement gratuit (ex. GitHub Pages, Netlify). L'ouverture directe en fichier peut limiter le mode hors ligne selon le navigateur.
+        </div>
+      </div>
+
+      <div class="card danger-zone">
+        <h2>Zone de réinitialisation</h2>
+        <p class="muted" style="margin-top:0;">Efface toutes les données enregistrées sur cet appareil. Cette action est irréversible.</p>
+        <button class="btn btn-danger" onclick="wipeAll()">Effacer toutes les données</button>
+      </div>
+
+      <div class="card">
+        <h2>À propos</h2>
+        <div class="summary-row"><span class="k">Application</span><span class="v">HACCP Facile</span></div>
+        <div class="summary-row"><span class="k">Version</span><span class="v">1.0</span></div>
+        <div class="summary-row"><span class="k">Données</span><span class="v">Stockées localement sur cet appareil</span></div>
+        <div class="summary-row"><span class="k">Licence</span><span class="v">Usage libre / gratuit</span></div>
+        <p class="muted" style="margin-bottom:0;">Cet outil est fourni comme aide à la tenue des registres. Vérifiez la conformité de votre plan HACCP avec la réglementation applicable et votre organisme de contrôle.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="no-print" aria-label="Navigation principale">
+    <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-btn" data-page="temperatures" onclick="showPage('temperatures')">
+      <svg viewBox="0 0 24 24"><path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0z"/><path d="M10 8h4"/></svg>
+      <span>Temp.</span>
+    </button>
+    <button class="nav-btn" data-page="nettoyage" onclick="showPage('nettoyage')">
+      <svg viewBox="0 0 24 24"><path d="M9 11l-6 6a2 2 0 1 0 3 3l6-6"/><path d="M14 4l6 6"/><path d="M12 6l6 6"/><path d="M9 9l6 6"/></svg>
+      <span>Nettoyage</span>
+    </button>
+    <button class="nav-btn" data-page="reception" onclick="showPage('reception')">
+      <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+      <span>Réception</span>
+    </button>
+    <button class="nav-btn" data-page="trace" onclick="showPage('trace')">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/><path d="M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2"/><path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/><path d="M9 14l2 2 4-4"/></svg>
+      <span>Traçabilité</span>
+    </button>
+    <button class="nav-btn" data-page="parametres" onclick="showPage('parametres')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.5-2.6L19.1 13c.1-.3.1-.7.1-1z"/></svg>
+      <span>Réglages</span>
+    </button>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+    // ==========================
+    // Data & Storage
+    // ==========================
+    const STORAGE_KEY = 'haccpFacileData_v1';
+    const DEFAULT_TASKS = [
+      { id: uid(), name: 'Plan de travail nettoyé et désinfecté', freq: 'daily', active: true },
+      { id: uid(), name: 'Sols cuisine lavés', freq: 'daily', active: true },
+      { id: uid(), name: 'Poubelles vidées et nettoyées', freq: 'daily', active: true },
+      { id: uid(), name: 'Poignées / robinets désinfectés', freq: 'daily', active: true },
+      { id: uid(), name: 'Ustensiles et planches lavés', freq: 'daily', active: true },
+      { id: uid(), name: 'Filtres hotte nettoyés', freq: 'weekly', active: true },
+      { id: uid(), name: 'Étagères frigos nettoyées', freq: 'weekly', active: true },
+      { id: uid(), name: 'Dégivrage / contrôle congélateur', freq: 'weekly', active: true }
+    ];
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function defaultData() {
+      return {
+        version: 1,
+        settings: { name: 'Mon restaurant', responsible: '' },
+        temperatures: [],
+        tasks: DEFAULT_TASKS.map(t => ({...t, id: uid()})),
+        taskChecks: {}, // { 'YYYY-MM-DD': { taskId: { done: true, at: ISO } } }
+        receptions: [],
+        traces: [],
+        lastBackup: null
+      };
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultData();
+        const parsed = JSON.parse(raw);
+        return migrate(parsed);
+      } catch (e) {
+        console.error('Load error', e);
+        return defaultData();
+      }
+    }
+
+    function migrate(d) {
+      const base = defaultData();
+      if (!d || typeof d !== 'object') return base;
+      d.version = 1;
+      d.settings = Object.assign(base.settings, d.settings || {});
+      d.temperatures = Array.isArray(d.temperatures) ? d.temperatures : [];
+      d.tasks = Array.isArray(d.tasks) && d.tasks.length ? d.tasks : base.tasks;
+      d.taskChecks = (d.taskChecks && typeof d.taskChecks === 'object') ? d.taskChecks : {};
+      d.receptions = Array.isArray(d.receptions) ? d.receptions : [];
+      d.traces = Array.isArray(d.traces) ? d.traces : [];
+      d.lastBackup = d.lastBackup || null;
+      return d;
+    }
+
+    let data = loadData();
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      updateBackupInfo();
+    }
+
+    // ==========================
+    // Utilities
+    // ==========================
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function nowLocalDatetime() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().slice(0, 16);
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.slice(0,10).split('-');
+      if (parts.length !== 3) return isoDate;
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) {
+        // fallback for datetime-local
+        if (iso.includes('T')) {
+          const [date, time] = iso.split('T');
+          return formatDate(date) + ' ' + (time || '').slice(0,5);
+        }
+        return formatDate(iso);
+      }
+      return d.toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    }
+
+    function timeHM(iso) {
+      if (!iso) return '';
+      if (iso.includes('T')) return iso.split('T')[1].slice(0,5);
+      const d = new Date(iso);
+      if (!isNaN(d.getTime())) return d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+      return '';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function confirmAction(msg) {
+      return window.confirm(msg);
+    }
+
+    function getTempLimits(type, customMin, customMax) {
+      if (type === 'froid_positif') return { min: 0, max: 4, label: 'Froid positif (0 à 4°C)' };
+      if (type === 'froid_negatif') return { min: null, max: -18, label: 'Froid négatif (≤ -18°C)' };
+      if (type === 'chaud') return { min: 63, max: null, label: 'Maintien chaud (≥ 63°C)' };
+      if (type === 'refroidissement') return { min: null, max: null, label: 'Refroidissement' };
+      const min = customMin !== '' && customMin !== null && customMin !== undefined ? Number(customMin) : null;
+      const max = customMax !== '' && customMax !== null && customMax !== undefined ? Number(customMax) : null;
+      return { min: isNaN(min) ? null : min, max: isNaN(max) ? null : max, label: 'Seuil personnalisé' };
+    }
+
+    function evaluateTemp(value, limits) {
+      if (typeof value !== 'number' || isNaN(value)) return { status: 'unknown', text: 'Non évalué' };
+      const { min, max } = limits;
+      if (min === null && max === null) return { status: 'neutral', text: 'Enregistré' };
+      if (min !== null && value < min) return { status: 'bad', text: 'Hors seuil' };
+      if (max !== null && value > max) return { status: 'bad', text: 'Hors seuil' };
+      return { status: 'ok', text: 'Conforme' };
+    }
+
+    function statusBadge(status, text) {
+      const cls = status === 'ok' ? 'badge-ok' : status === 'bad' ? 'badge-bad' : status === 'warn' ? 'badge-warn' : 'badge-neutral';
+      return `<span class="badge ${cls}">${escapeHtml(text)}</span>`;
+    }
+
+    function monthKey(iso) {
+      if (!iso) return '';
+      return iso.slice(0,7);
+    }
+    // ==========================
+    // Navigation
+    // ==========================
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pageId));
+      document.querySelectorAll('.nav-btn[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+      if (pageId === 'dashboard') renderDashboard();
+      if (pageId === 'temperatures') renderTemperatures();
+      if (pageId === 'nettoyage') { renderCleaning(); renderTasks(); }
+      if (pageId === 'reception') renderReceptions();
+      if (pageId === 'trace') renderTraces();
+      if (pageId === 'parametres') loadSettingsForm();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==========================
+    // Header / Settings
+    // ==========================
+    function refreshHeader() {
+      document.getElementById('headerEstablishment').textContent = data.settings.name || 'Mon restaurant';
+      const now = new Date();
+      document.getElementById('headerDate').textContent = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('headerTime').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function loadSettingsForm() {
+      document.getElementById('setName').value = data.settings.name || '';
+      document.getElementById('setResponsible').value = data.settings.responsible || '';
+      updateBackupInfo();
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      data.settings.name = document.getElementById('setName').value.trim() || 'Mon restaurant';
+      data.settings.responsible = document.getElementById('setResponsible').value.trim();
+      saveData();
+      refreshHeader();
+      toast('Paramètres enregistrés.');
+    }
+
+    function updateBackupInfo() {
+      const el = document.getElementById('backupInfo');
+      if (!el) return;
+      const counts = `${data.temperatures.length} températures, ${data.receptions.length} réceptions, ${data.traces.length} notes`;
+      const last = data.lastBackup ? `Dernière export : ${formatDateTime(data.lastBackup)}.` : 'Aucune sauvegarde exportée pour le moment.';
+      el.textContent = `${counts}. ${last}`;
+    }
+
+    // ==========================
+    // Temperatures
+    // ==========================
+    function syncTempTypeUI() {
+      const type = document.getElementById('tempType').value;
+      document.getElementById('customLimitsRow').style.display = type === 'autre' ? 'grid' : 'none';
+    }
+
+    function addTemperature(e) {
+      e.preventDefault();
+      const date = document.getElementById('tempDate').value;
+      const equip = document.getElementById('tempEquip').value.trim();
+      const type = document.getElementById('tempType').value;
+      const value = parseFloat(document.getElementById('tempValue').value);
+      const minRaw = document.getElementById('tempMin').value;
+      const maxRaw = document.getElementById('tempMax').value;
+      const note = document.getElementById('tempNote').value.trim();
+      if (!date || !equip || isNaN(value)) {
+        toast('Veuillez remplir les champs obligatoires.');
+        return;
+      }
+      const limits = getTempLimits(type, minRaw, maxRaw);
+      const evalResult = evaluateTemp(value, limits);
+      const entry = {
+        id: uid(),
+        date,
+        equip,
+        type,
+        value,
+        min: limits.min,
+        max: limits.max,
+        status: evalResult.status,
+        note,
+        createdAt: new Date().toISOString()
+      };
+      data.temperatures.push(entry);
+      saveData();
+      document.getElementById('formTemp').reset();
+      document.getElementById('tempDate').value = nowLocalDatetime();
+      syncTempTypeUI();
+      renderTemperatures();
+      renderDashboard();
+      if (evalResult.status === 'bad') {
+        toast('Relevé enregistré (hors seuil). Pensez à noter l\'action corrective.');
+      } else {
+        toast('Relevé de température enregistré.');
+      }
+    }
+
+    function deleteTemperature(id) {
+      if (!confirmAction('Supprimer ce relevé de température ?')) return;
+      data.temperatures = data.temperatures.filter(t => t.id !== id);
+      saveData();
+      renderTemperatures();
+      renderDashboard();
+      toast('Relevé supprimé.');
+    }
+
+    function getTempFilterValues() {
+      return {
+        date: document.getElementById('tempFilterDate').value,
+        equip: document.getElementById('tempFilterEquip').value
+      };
+    }
+
+    function clearTempFilter() {
+      document.getElementById('tempFilterDate').value = '';
+      document.getElementById('tempFilterEquip').value = '';
+      renderTemperatures();
+    }
+
+    function renderTemperatures() {
+      const list = document.getElementById('tempList');
+      const filter = getTempFilterValues();
+      const all = [...data.temperatures].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+
+      // populate equipment filter
+      const equipSelect = document.getElementById('tempFilterEquip');
+      const current = equipSelect.value;
+      const equips = [...new Set(data.temperatures.map(t => t.equip).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'fr'));
+      equipSelect.innerHTML = '<option value="">Tous les équipements</option>' + equips.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+      equipSelect.value = equips.includes(current) ? current : (filter.equip || '');
+
+      const filtered = all.filter(t => {
+        if (filter.date && (!t.date || t.date.slice(0,10) !== filter.date)) return false;
+        if (equipSelect.value && t.equip !== equipSelect.value) return false;
+        return true;
+      });
+
+      document.getElementById('tempCount').textContent = filtered.length + (filtered.length > 1 ? ' relevés' : ' relevé');
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<li class="empty"><div class="empty-icon">🌡️</div>Aucun relevé enregistré.</li>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const limits = getTempLimits(t.type, t.min, t.max);
+        // For stored entries, prefer stored min/max if present
+        const lim = { min: t.min !== undefined ? t.min : limits.min, max: t.max !== undefined ? t.max : limits.max, label: limits.label };
+        const ev = (t.status && t.type !== 'refroidissement' && t.type !== 'autre')
+          ? evaluateTemp(Number(t.value), lim)
+          : evaluateTemp(Number(t.value), lim);
+        const badge = t.type === 'refroidissement'
+          ? statusBadge('neutral', 'Enregistré')
+          : statusBadge(ev.status, ev.text);
+        const limitText = (lim.min !== null && lim.max !== null) ? `Seuil: ${lim.min} à ${lim.max}°C`
+          : (lim.max !== null ? `Seuil: ≤ ${lim.max}°C` : (lim.min !== null ? `Seuil: ≥ ${lim.min}°C` : ''));
+        return `
+          <li class="list-item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(t.equip)} — ${Number(t.value).toFixed(1)}°C ${badge}</div>
+              <div class="item-meta">
+                ${escapeHtml(formatDateTime(t.date))}${limitText ? ' · ' + escapeHtml(limitText) : ''}
+                ${t.note ? '<br>Note : ' + escapeHtml(t.note) : ''}
+              </div>
+            </div>
+            <div class="item-actions no-print">
+              <button class="btn btn-danger btn-small" onclick="deleteTemperature('${t.id}')" aria-label="Supprimer">Suppr.</button>
+            </div>
+          </li>`;
+      }).join('');
+    }
+    // ==========================
+    // Cleaning / Tasks
+    // ==========================
+    function getTodayChecks() {
+      const key = todayISO();
+      if (!data.taskChecks[key]) data.taskChecks[key] = {};
+      return data.taskChecks[key];
+    }
+
+    function isTaskDueToday(task) {
+      if (!task.active) return false;
+      if (task.freq === 'daily') return true;
+      if (task.freq === 'weekly') {
+        const day = new Date().getDay(); // 1 = Monday
+        return day === 1; // weekly tasks shown on Monday by default
+      }
+      return true;
+    }
+
+    function getDueTasks() {
+      return data.tasks.filter(isTaskDueToday);
+    }
+
+    function toggleTask(taskId, checked) {
+      const checks = getTodayChecks();
+      checks[taskId] = { done: !!checked, at: checked ? new Date().toISOString() : null };
+      saveData();
+      renderCleaning();
+      renderDashboard();
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const name = document.getElementById('taskName').value.trim();
+      const freq = document.getElementById('taskFreq').value;
+      if (!name) return;
+      data.tasks.push({ id: uid(), name, freq, active: true });
+      saveData();
+      document.getElementById('formTask').reset();
+      renderCleaning();
+      renderTasks();
+      renderDashboard();
+      toast('Tâche ajoutée.');
+    }
+
+    function deleteTask(id) {
+      if (!confirmAction('Supprimer cette tâche du plan de nettoyage ?')) return;
+      data.tasks = data.tasks.filter(t => t.id !== id);
+      saveData();
+      renderCleaning();
+      renderTasks();
+      renderDashboard();
+      toast('Tâche supprimée.');
+    }
+
+    function toggleTaskActive(id, active) {
+      const t = data.tasks.find(x => x.id === id);
+      if (t) { t.active = !!active; saveData(); renderCleaning(); renderTasks(); renderDashboard(); }
+    }
+
+    function resetTodayChecks() {
+      if (!confirmAction('Réinitialiser les coches du jour ?')) return;
+      data.taskChecks[todayISO()] = {};
+      saveData();
+      renderCleaning();
+      renderDashboard();
+      toast('Coches du jour réinitialisées.');
+    }
+
+    function renderCleaning() {
+      const container = document.getElementById('cleanChecklist');
+      const checks = getTodayChecks();
+      const due = getDueTasks();
+      const total = due.length;
+      const done = due.filter(t => checks[t.id] && checks[t.id].done).length;
+      document.getElementById('cleanProgress').textContent = `${done}/${total} faite${done > 1 ? 's' : ''}`;
+      document.getElementById('cleanDateLabel').textContent = 'Pour le ' + new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + (due.some(t => t.freq === 'weekly') ? ' (tâches hebdomadaires incluses le lundi)' : '');
+
+      if (due.length === 0) {
+        container.innerHTML = '<div class="empty"><div class="empty-icon">🧽</div>Aucune tâche prévue aujourd\'hui. Ajoutez des tâches ci-dessous.</div>';
+        return;
+      }
+
+      container.innerHTML = due.map(t => {
+        const c = checks[t.id];
+        const isDone = c && c.done;
+        const freqLabel = t.freq === 'weekly' ? '<span class="badge badge-neutral" style="margin-left:6px;">Hebdo</span>' : '';
+        const meta = isDone && c.at ? `<div class="check-meta">Fait à ${escapeHtml(timeHM(c.at))}</div>` : '';
+        return `
+          <div class="check-item ${isDone ? 'done' : ''}">
+            <input type="checkbox" id="task_${t.id}" ${isDone ? 'checked' : ''} onchange="toggleTask('${t.id}', this.checked)">
+            <div style="flex:1;">
+              <label for="task_${t.id}">${escapeHtml(t.name)} ${freqLabel}</label>
+              ${meta}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('allTasksList');
+      if (data.tasks.length === 0) {
+        container.innerHTML = '<div class="empty">Aucune tâche configurée.</div>';
+        return;
+      }
+      container.innerHTML = data.tasks.map(t => `
+        <div class="list-item">
+          <div class="item-main">
+            <div class="item-title">${escapeHtml(t.name)}</div>
+            <div class="item-meta">${t.freq === 'daily' ? 'Quotidienne' : 'Hebdomadaire (lundi)'} · ${t.active ? 'Active' : 'Inactive'}</div>
+          </div>
+          <div class="item-actions no-print" style="gap:8px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:0;">
+              <input type="checkbox" ${t.active ? 'checked' : ''} onchange="toggleTaskActive('${t.id}', this.checked)" style="width:18px;height:18px;accent-color:var(--green);"> Active
+            </label>
+            <button class="btn btn-danger btn-small" onclick="deleteTask('${t.id}')">Suppr.</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    // ==========================
+    // Receptions
+    // ==========================
+    function addReception(e) {
+      e.preventDefault();
+      const rec = {
+        id: uid(),
+        date: document.getElementById('recDate').value,
+        supplier: document.getElementById('recSupplier').value.trim(),
+        product: document.getElementById('recProduct').value.trim(),
+        temp: document.getElementById('recTemp').value,
+        lot: document.getElementById('recLot').value.trim(),
+        conform: document.getElementById('recConform').value,
+        note: document.getElementById('recNote').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      if (!rec.date || !rec.supplier || !rec.product) {
+        toast('Veuillez remplir les champs obligatoires.');
+        return;
+      }
+      data.receptions.push(rec);
+      saveData();
+      document.getElementById('formReception').reset();
+      document.getElementById('recDate').value = nowLocalDatetime();
+      renderReceptions();
+      renderDashboard();
+      toast(rec.conform === 'conforme' ? 'Réception enregistrée.' : 'Réception enregistrée (non conforme).');
+    }
+
+    function deleteReception(id) {
+      if (!confirmAction('Supprimer cette réception ?')) return;
+      data.receptions = data.receptions.filter(r => r.id !== id);
+      saveData();
+      renderReceptions();
+      renderDashboard();
+      toast('Réception supprimée.');
+    }
+
+    function renderReceptions() {
+      const list = document.getElementById('recList');
+      const items = [...data.receptions].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+      document.getElementById('recCount').textContent = items.length + (items.length > 1 ? ' réceptions' : ' réception');
+      if (items.length === 0) {
+        list.innerHTML = '<li class="empty"><div class="empty-icon">📦</div>Aucune réception enregistrée.</li>';
+        return;
+      }
+      list.innerHTML = items.map(r => {
+        const badge = r.conform === 'conforme' ? statusBadge('ok', 'Conforme') : statusBadge('bad', 'Non conforme');
+        const tempText = (r.temp !== '' && r.temp !== null && r.temp !== undefined && !isNaN(Number(r.temp))) ? ` · ${Number(r.temp).toFixed(1)}°C` : '';
+        return `
+          <li class="list-item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(r.supplier)} — ${escapeHtml(r.product)} ${badge}</div>
+              <div class="item-meta">
+                ${escapeHtml(formatDateTime(r.date))}${tempText}
+                ${r.lot ? ' · Lot/DLC : ' + escapeHtml(r.lot) : ''}
+                ${r.note ? '<br>Note : ' + escapeHtml(r.note) : ''}
+              </div>
+            </div>
+            <div class="item-actions no-print">
+              <button class="btn btn-danger btn-small" onclick="deleteReception('${r.id}')">Suppr.</button>
+            </div>
+          </li>`;
+      }).join('');
+    }
+
+    // ==========================
+    // Traceability
+    // ==========================
+    function addTrace(e) {
+      e.preventDefault();
+      const t = {
+        id: uid(),
+        date: document.getElementById('traceDate').value,
+        product: document.getElementById('traceProduct').value.trim(),
+        lot: document.getElementById('traceLot').value.trim(),
+        type: document.getElementById('traceType').value,
+        note: document.getElementById('traceNote').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      if (!t.date || !t.product) {
+        toast('Veuillez remplir les champs obligatoires.');
+        return;
+      }
+      data.traces.push(t);
+      saveData();
+      document.getElementById('formTrace').reset();
+      document.getElementById('traceDate').value = todayISO();
+      renderTraces();
+      toast('Note de traçabilité enregistrée.');
+    }
+
+    function deleteTrace(id) {
+      if (!confirmAction('Supprimer cette note ?')) return;
+      data.traces = data.traces.filter(t => t.id !== id);
+      saveData();
+      renderTraces();
+      toast('Note supprimée.');
+    }
+
+    function traceTypeLabel(type) {
+      const map = {
+        production: 'Production',
+        etiquetage: 'Étiquetage secondaire',
+        rappel: 'Note / rappel',
+        correctif: 'Action corrective'
+      };
+      return map[type] || type;
+    }
+
+    function renderTraces() {
+      const list = document.getElementById('traceList');
+      const items = [...data.traces].sort((a,b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt||'').localeCompare(a.createdAt||''));
+      document.getElementById('traceCount').textContent = items.length + (items.length > 1 ? ' entrées' : ' entrée');
+      if (items.length === 0) {
+        list.innerHTML = '<li class="empty"><div class="empty-icon">📝</div>Aucune note de traçabilité.</li>';
+        return;
+      }
+      list.innerHTML = items.map(t => {
+        const badgeClass = t.type === 'correctif' ? 'badge-warn' : 'badge-neutral';
+        return `
+          <li class="list-item">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(t.product)} <span class="badge ${badgeClass}">${escapeHtml(traceTypeLabel(t.type))}</span></div>
+              <div class="item-meta">
+                ${escapeHtml(formatDate(t.date))}
+                ${t.lot ? ' · ' + escapeHtml(t.lot) : ''}
+                ${t.note ? '<br>' + escapeHtml(t.note) : ''}
+              </div>
+            </div>
+            <div class="item-actions no-print">
+              <button class="btn btn-danger btn-small" onclick="deleteTrace('${t.id}')">Suppr.</button>
+            </div>
+          </li>`;
+      }).join('');
+    }
+    // ==========================
+    // Dashboard
+    // ==========================
+    function renderDashboard() {
+      const today = todayISO();
+      const todaysTemps = data.temperatures.filter(t => (t.date || '').slice(0,10) === today);
+      document.getElementById('statTemp').textContent = String(todaysTemps.length);
+
+      // Conformity
+      const evaluable = todaysTemps.filter(t => t.type !== 'refroidissement');
+      if (evaluable.length === 0) {
+        const el = document.getElementById('statConform');
+        el.textContent = '-';
+        el.className = 'value';
+      } else {
+        const ok = evaluable.filter(t => {
+          const lim = { min: t.min, max: t.max };
+          return evaluateTemp(Number(t.value), lim).status === 'ok';
+        }).length;
+        const pct = Math.round((ok / evaluable.length) * 100);
+        const el = document.getElementById('statConform');
+        el.textContent = pct + '%';
+        el.className = 'value ' + (pct === 100 ? '' : (pct >= 80 ? 'warn' : 'danger'));
+      }
+
+      // Cleaning
+      const due = getDueTasks();
+      const checks = getTodayChecks();
+      const done = due.filter(t => checks[t.id] && checks[t.id].done).length;
+      const cleanPct = due.length ? Math.round((done / due.length) * 100) : 0;
+      const cleanEl = document.getElementById('statClean');
+      cleanEl.textContent = cleanPct + '%';
+      cleanEl.className = 'value ' + (due.length === 0 ? '' : (cleanPct === 100 ? '' : (cleanPct >= 50 ? 'warn' : 'danger')));
+      document.getElementById('dashCleanPill').textContent = `${done}/${due.length}`;
+
+      // Receptions this month
+      const month = today.slice(0,7);
+      const recMonth = data.receptions.filter(r => (r.date || '').slice(0,7) === month).length;
+      document.getElementById('statReception').textContent = String(recMonth);
+
+      // Recent temps
+      const recent = [...data.temperatures].sort((a,b) => (b.date||'').localeCompare(a.date||'')).slice(0,5);
+      const recentEl = document.getElementById('dashRecentTemps');
+      if (recent.length === 0) {
+        recentEl.innerHTML = '<li class="empty">Aucun relevé pour le moment.</li>';
+      } else {
+        recentEl.innerHTML = recent.map(t => {
+          const lim = { min: t.min, max: t.max };
+          const ev = (t.type === 'refroidissement') ? {status:'neutral', text:'Enregistré'} : evaluateTemp(Number(t.value), lim);
+          return `
+            <li class="list-item">
+              <div class="item-main">
+                <div class="item-title">${escapeHtml(t.equip)} — ${Number(t.value).toFixed(1)}°C</div>
+                <div class="item-meta">${escapeHtml(formatDateTime(t.date))}</div>
+              </div>
+              <div class="item-actions">${statusBadge(ev.status, ev.text)}</div>
+            </li>`;
+        }).join('');
+      }
+
+      // Today cleaning list (compact)
+      const cleanList = document.getElementById('dashCleanList');
+      if (due.length === 0) {
+        cleanList.innerHTML = '<div class="empty">Aucune tâche prévue aujourd\'hui.</div>';
+      } else {
+        const pending = due.filter(t => !(checks[t.id] && checks[t.id].done));
+        const show = pending.slice(0, 5);
+        if (pending.length === 0) {
+          cleanList.innerHTML = '<div class="notice" style="background:#edf9f4;"><strong>Tout est fait ✅</strong><br>Toutes les tâches du jour sont cochées.</div>';
+        } else {
+          cleanList.innerHTML = show.map(t => `
+            <div class="check-item" style="padding:8px 0;">
+              <input type="checkbox" id="dash_${t.id}" onchange="toggleTask('${t.id}', this.checked)" style="width:20px;height:20px;">
+              <label for="dash_${t.id}" style="font-size:13px;">${escapeHtml(t.name)}</label>
+            </div>
+          `).join('') + (pending.length > 5 ? `<div class="muted" style="padding-top:8px;">+ ${pending.length - 5} autre(s) tâche(s)...</div>` : '');
+        }
+      }
+    }
+
+    // ==========================
+    // Export / Import / Wipe
+    // ==========================
+    function exportData() {
+      const payload = JSON.stringify(data, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const name = 'haccp-sauvegarde-' + todayISO() + '.json';
+      downloadBlob(blob, name);
+      data.lastBackup = new Date().toISOString();
+      saveData();
+      updateBackupInfo();
+      toast('Sauvegarde exportée.');
+    }
+
+    function importData(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || typeof imported !== 'object') throw new Error('Format invalide');
+          if (!confirmAction('Importer cette sauvegarde ? Les données actuelles seront remplacées sur cet appareil.')) {
+            event.target.value = '';
+            return;
+          }
+          data = migrate(imported);
+          saveData();
+          refreshHeader();
+          renderAll();
+          loadSettingsForm();
+          toast('Sauvegarde importée avec succès.');
+        } catch (err) {
+          console.error(err);
+          alert('Impossible d\'importer ce fichier. Vérifiez qu\'il s\'agit d\'une sauvegarde HACCP Facile valide.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV() {
+      const rows = [
+        ['Date/Heure', 'Equipement', 'Type', 'Temperature_C', 'Seuil_min', 'Seuil_max', 'Statut', 'Observation']
+      ];
+      const sorted = [...data.temperatures].sort((a,b) => (a.date||'').localeCompare(b.date||''));
+      for (const t of sorted) {
+        const lim = { min: t.min, max: t.max };
+        const ev = (t.type === 'refroidissement') ? { text: 'Enregistré' } : evaluateTemp(Number(t.value), lim);
+        rows.push([
+          t.date || '',
+          t.equip || '',
+          t.type || '',
+          (t.value !== undefined && t.value !== null) ? String(t.value) : '',
+          t.min !== null && t.min !== undefined ? String(t.min) : '',
+          t.max !== null && t.max !== undefined ? String(t.max) : '',
+          ev.text || '',
+          t.note || ''
+        ]);
+      }
+      const csv = rows.map(r => r.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(';')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, 'haccp-temperatures-' + todayISO() + '.csv');
+      toast('Export CSV créé.');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function wipeAll() {
+      if (!confirmAction('Effacer TOUTES les données HACCP de cet appareil ?')) return;
+      if (!confirmAction('Dernière confirmation : cette action est irréversible. Continuer ?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      data = defaultData();
+      saveData();
+      refreshHeader();
+      renderAll();
+      loadSettingsForm();
+      toast('Toutes les données ont été effacées.');
+      showPage('dashboard');
+    }
+
+    function printSection(section) {
+      // Ensure the section is rendered
+      if (section === 'temperatures') renderTemperatures();
+      if (section === 'reception') renderReceptions();
+      document.querySelectorAll('.page').forEach(p => {
+        if (p.id === 'page-' + section) p.classList.remove('print-hide');
+        else p.classList.add('print-hide');
+      });
+      // Temporarily show target page for print
+      const prevActive = document.querySelector('.page.active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + section);
+      if (target) target.classList.add('active');
+      window.print();
+      // Restore
+      setTimeout(() => {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('print-hide'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        if (prevActive) prevActive.classList.add('active');
+      }, 300);
+    }
+    // ==========================
+    // PWA Install
+    // ==========================
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const banner = document.getElementById('installBanner');
+      if (banner) banner.classList.add('show');
+    });
+
+    document.getElementById('btnInstall').addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        alert('Pour installer : utilisez le menu du navigateur (Ajouter à l\'écran d\'accueil).');
+        return;
+      }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+      if (outcome === 'accepted') toast('Application installée.');
+    });
+
+    document.getElementById('btnInstallDismiss').addEventListener('click', () => {
+      document.getElementById('installBanner').classList.remove('show');
+    });
+
+    // ==========================
+    // Service Worker
+    // ==========================
+    function registerSW() {
+      if ('serviceWorker' in navigator) {
+        const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        if (!isHttp) return; // file:// often blocks SW
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('SW registration failed:', err);
+        });
+      }
+    }
+
+    // ==========================
+    // Init
+    // ==========================
+    function renderAll() {
+      renderDashboard();
+      renderTemperatures();
+      renderCleaning();
+      renderTasks();
+      renderReceptions();
+      renderTraces();
+    }
+
+    function setDefaultDates() {
+      const now = nowLocalDatetime();
+      const today = todayISO();
+      const tempDate = document.getElementById('tempDate');
+      const recDate = document.getElementById('recDate');
+      const traceDate = document.getElementById('traceDate');
+      if (tempDate) tempDate.value = now;
+      if (recDate) recDate.value = now;
+      if (traceDate) traceDate.value = today;
+    }
+
+    function init() {
+      refreshHeader();
+      setDefaultDates();
+      syncTempTypeUI();
+      document.getElementById('tempType').addEventListener('change', syncTempTypeUI);
+      renderAll();
+      loadSettingsForm();
+      registerSW();
+      setInterval(refreshHeader, 30000);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
